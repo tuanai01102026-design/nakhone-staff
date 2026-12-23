@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nakhone Champa - Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f3;--card:#fff;--ink:#10231f;--mut:#5f736e;--line:#e1e8e6;--pri:#0f766e;--prib:#e3f4f1;--in:#0f9d58;--bad:#c92a2a;--badbg:#fff0f0;--okbg:#e9f9f1;--warn:#a16207;--warnbg:#fff8e1;--side:#0c2b27;--sh:0 4px 18px rgba(16,35,31,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1513;--card:#13211e;--ink:#e8f3f0;--mut:#8aa39d;--line:#223633;--pri:#2dd4bf;--prib:#12302c;--badbg:#341616;--okbg:#10291f;--warnbg:#2f2610;--warn:#facc15;--side:#071210}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Lao','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:28px;width:100%;max-width:380px;text-align:center}
+.lcard h1{margin:8px 0 4px;font-size:22px}.lcard p{color:var(--mut);margin:0 0 18px;font-size:14px}
+.emoji{font-size:44px}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=month],input[type=email],select{width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);outline:none}
+input:focus,select:focus{border-color:var(--pri)}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:12px 0 5px}
+.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:700;background:var(--pri);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#042f2a}}
+.btn.sec{background:var(--prib);color:var(--pri)}.btn.red{background:var(--bad);color:#fff}.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5}
+.msg{border-radius:11px;padding:10px 13px;margin:12px 0;font-size:14px}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.ok{background:var(--okbg);color:var(--in)}.msg.warn{background:var(--warnbg);color:var(--warn)}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--side);color:#cfe5e0;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side .br{font-weight:800;color:#fff;padding:6px 10px 16px;font-size:16px}
+.side button{background:none;border:0;text-align:left;color:inherit;padding:11px 12px;border-radius:11px;cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
+.side button:hover{background:rgba(255,255,255,.07)}.side button.on{background:#14b8a6;color:#04201d}
+.side .sp{flex:1}
+.main{padding:24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.top h2{margin:0;font-size:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--sh)}
+.kpi b{font-size:28px;display:block}.kpi span{color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.pill.YES,.pill.IN{background:var(--okbg);color:var(--in)}.pill.NO{background:var(--badbg);color:var(--bad)}.pill.PENDING,.pill.OUT{background:var(--warnbg);color:var(--warn)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--bg) center/cover;display:inline-grid;place-items:center;font-weight:800;color:var(--pri);vertical-align:middle;margin-right:8px;border:1px solid var(--line)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.bar>div{min-width:130px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
+.modal .box{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 6px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.hint{color:var(--mut);font-size:12.5px;margin-top:4px}
+.photo-big{width:110px;height:110px;border-radius:50%;background:var(--bg) center/cover;border:2px solid var(--line);display:grid;place-items:center;font-size:36px;margin:0 auto 10px}
+.mnav{display:none}.shell>div{min-width:0}
+@media (max-width:860px){
+ .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .mnav{display:flex;gap:6px;overflow-x:auto;padding:10px;background:var(--side);position:sticky;top:0;z-index:5}
+ .mnav button{white-space:nowrap;background:rgba(255,255,255,.08);border:0;color:#cfe5e0;padding:9px 13px;border-radius:99px;font-weight:600}
+ .mnav button.on{background:#14b8a6;color:#04201d}
+ .main{padding:14px}.two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="lcard">
+    <div class="emoji">🛡️</div><h1>ຜູ້ດູແລລະບົບ</h1><p>ໂຮງແຮມ ນະຄອນຈຳປາ</p>
+    <input id="ac" type="password" placeholder="ລະຫັດຜູ້ດູແລ (ADMIN_CODE)" autocomplete="off" style="text-align:center;font-size:18px;letter-spacing:3px">
+    <div id="l-err" class="msg bad" hidden></div>
+    <button id="l-go" class="btn" style="width:100%;margin-top:14px">ເຂົ້າສູ່ລະບົບ</button>
+  </div>
+</div>
+
+<div class="shell" id="app" hidden>
+  <nav class="side" id="side"></nav>
+  <div>
+    <div class="mnav" id="mnav"></div>
+    <main class="main">
+      <div class="top"><h2 id="title"></h2><div><button class="btn sec sm" id="refresh">🔄 ໂຫຼດໃໝ່</button></div></div>
+      <div id="notice"></div>
+
+      <section id="v-over">
+        <div class="kpis" id="kpis"></div>
+        <div id="over-warn"></div>
+        <div class="two">
+          <div class="card"><h3>🟢 ຢູ່ໃນໂຮງແຮມຕອນນີ້</h3><div class="tw"><table id="t-inside"></table></div></div>
+          <div class="card"><h3>⚠️ ລືມກົດອອກວຽກ (30 ມື້)</h3><div class="tw"><table id="t-miss"></table></div></div>
+        </div>
+        <div class="card"><h3>ການສະແກນຫຼ້າສຸດ</h3><div class="tw"><table id="t-recent"></table></div></div>
+      </section>
+
+      <section id="v-staff" hidden>
+        <div class="bar"><div style="flex:1"><input id="st-q" type="text" placeholder="ຄົ້ນຫາຊື່ / ຕຳແໜ່ງ"></div><button class="btn" id="st-add">+ ເພີ່ມພະນັກງານ</button></div>
+        <div class="card"><div class="tw"><table id="t-staff"></table></div></div>
+      </section>
+
+      <section id="v-log" hidden>
+        <div class="bar">
+          <div><label class="f" style="margin-top:0">ຈາກວັນທີ</label><input id="lg-from" type="date"></div>
+          <div><label class="f" style="margin-top:0">ຮອດວັນທີ</label><input id="lg-to" type="date"></div>
+          <div><label class="f" style="margin-top:0">ພະນັກງານ</label><select id="lg-name"></select></div>
+          <button class="btn" id="lg-go">ຄົ້ນຫາ</button>
+          <button class="btn sec" id="lg-add">+ ເພີ່ມບັນທຶກ</button>
+          <button class="btn sec" id="lg-csv">⬇ CSV</button>
+        </div>
+        <div class="card"><div id="lg-info" class="hint" style="margin:0 0 8px"></div><div class="tw"><table id="t-log"></table></div></div>
+      </section>
+
+      <section id="v-rep" hidden>
+        <div class="bar"><div><label class="f" style="margin-top:0">ເດືອນ</label><input id="rp-m" type="month"></div><button class="btn" id="rp-go">ເບິ່ງລາຍງານ</button><button class="btn sec" id="rp-csv">⬇ CSV</button><button class="btn sec" id="rp-print">🖨 ພິມ</button></div>
+        <div class="card"><h3>ສະຫຼຸບຕໍ່ພະນັກງານ</h3><div class="tw"><table id="t-rep"></table></div></div>
+        <div class="card"><h3>ລາຍລະອຽດແຕ່ລະມື້</h3><div class="tw"><table id="t-repd"></table></div></div>
+      </section>
+
+      <section id="v-set" hidden>
+        <div class="card"><h3>📍 ຕຳແໜ່ງໂຮງແຮມ</h3>
+          <div id="loc-now" class="hint"></div>
+          <div class="bar" style="margin-top:10px"><button class="btn" id="loc-gps">ໃຊ້ຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍ (ຢືນຢູ່ໂຮງແຮມ)</button></div>
+          <div class="two"><div><label class="f">Latitude</label><input id="s-lat" type="text"></div><div><label class="f">Longitude</label><input id="s-lng" type="text"></div></div>
+          <div class="acts" style="justify-content:flex-start"><button class="btn sec" id="loc-save">ບັນທຶກຕຳແໜ່ງທີ່ພິມ</button></div>
+        </div>
+        <div class="card"><h3>⚙️ ຕັ້ງຄ່າທົ່ວໄປ</h3>
+          <div class="two">
+            <div><label class="f">ລັດສະໝີເຂດໂຮງແຮມ (ແມັດ)</label><input id="s-rad" type="number"><div class="hint">20 - 5000</div></div>
+            <div><label class="f">GPS ຜິດພາດສູງສຸດທີ່ຍອມຮັບ (ແມັດ)</label><input id="s-acc" type="number"></div>
+            <div><label class="f">ຊົ່ວໂມງເຮັດວຽກສູງສຸດຕໍ່ຮອບ</label><input id="s-shift" type="number"><div class="hint">ເກີນນີ້ ລະບົບຖືວ່າລືມກົດອອກ</div></div>
+            <div><label class="f">ຫ່າງສະແກນຄັ້ງຕໍ່ໄປ (ວິນາທີ)</label><input id="s-gap" type="number"></div>
+            <div><label class="f">ອີເມລຮັບແຈ້ງເຕືອນ</label><input id="s-mail" type="email"></div>
+            <div><label class="f">ພະນັກງານໃໝ່ລົງທະບຽນແລ້ວໃຊ້ໄດ້ເລີຍ</label><select id="s-auto"><option value="YES">ແມ່ນ (ບໍ່ຕ້ອງລໍຖ້າອະນຸມັດ)</option><option value="NO">ບໍ່ (ຜູ້ດູແລຕ້ອງອະນຸມັດ)</option></select></div>
+            <div><label class="f">ສົ່ງອີເມລທຸກຄັ້ງທີ່ສະແກນ</label><select id="s-notify"><option value="YES">ແມ່ນ</option><option value="NO">ບໍ່</option></select></div>
+          </div>
+          <div class="acts" style="justify-content:flex-start"><button class="btn" id="set-save">ບັນທຶກການຕັ້ງຄ່າ</button></div>
+        </div>
+        <div class="card"><h3>🔑 ປ່ຽນລະຫັດຜູ້ດູແລ</h3>
+          <input id="s-newac" type="password" placeholder="ລະຫັດໃໝ່ (6-20 ຕົວ)" style="max-width:300px">
+          <div class="acts" style="justify-content:flex-start"><button class="btn sec" id="ac-save">ປ່ຽນລະຫັດ</button></div></div>
+        <div class="card"><h3>📊 ຂໍ້ມູນຕົ້ນສະບັບ</h3><a id="sheet-link" target="_blank" rel="noopener">ເປີດ Google Sheet</a></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" id="box"></div></div>
+
+<script>
+// ===== ຖ້າໃຊ້ເທິງ Apps Script ບໍ່ຕ້ອງແກ້ຫຍັງ. ຖ້າວາງໃນເວັບອື່ນ ໃຫ້ໃສ່ລິ້ງ /exec ຢູ່ບ່ອນນີ້ =====
+var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3cT9PxZ9CNnuHWnIwsni5C7MFikPDhNG033OhX23Ea-h/exec';
+(function () {
+  window.google = window.google || {};
+  if (window.google.script && window.google.script.run) return;
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        var onOk = ok || function () {}, onFail = fail || function () {};
+        if (!/^https:\/\/script\.google\.com\//.test(API_URL)) { onFail({ message: 'ຍັງບໍ່ໄດ້ຕັ້ງ API_URL' }); return; }
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: String(name), args: args }), redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.error) onFail({ message: j.error }); else onOk(j.result); })
+          .catch(function () { onFail({ message: 'ເຊື່ອມຕໍ່ລະບົບບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)' }); });
+      };
+    } });
+  }
+  window.google.script = { run: runner(null, null) };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var AC = '', staff = [], logRows = [], repData = null;
+  var NAV = [['over', '📊', 'ພາບລວມ'], ['staff', '👥', 'ພະນັກງານ'], ['log', '🕒', 'ບັນທຶກເຂົ້າ-ອອກ'], ['rep', '🧾', 'ລາຍງານ'], ['set', '⚙️', 'ຕັ້ງຄ່າ']];
+  var cur = 'over';
+
+  function api() { return google.script.run; }
+  function call(fn, args, ok, bad) {
+    var r = api().withSuccessHandler(function (res) {
+      if (res && res.denied) { logout(res.msg || 'ລະຫັດຜູ້ດູແລບໍ່ຖືກຕ້ອງ'); return; }
+      ok(res);
+    }).withFailureHandler(function (e) { if (bad) bad(e); else toast('bad', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+    r[fn].apply(r, args);
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  function toast(kind, msg) { var n = $('notice'); n.textContent = ''; if (!msg) return; var m = el('div', 'msg ' + kind, msg); n.appendChild(m); setTimeout(function () { if (m.parentNode) m.remove(); }, 6000); window.scrollTo(0, 0); }
+  function esc(s) { return s === null || s === undefined ? '' : String(s); }
+
+  /* ---------- table helper ---------- */
+  function fill(tb, heads, rows, empty) {
+    tb.textContent = '';
+    var tr = el('tr'); heads.forEach(function (h) { tr.appendChild(el('th', '', h)); });
+    var th = el('thead'); th.appendChild(tr); tb.appendChild(th);
+    var body = el('tbody');
+    if (!rows.length) { var r = el('tr'), c = el('td', '', empty || 'ບໍ່ມີຂໍ້ມູນ'); c.colSpan = heads.length; c.style.color = 'var(--mut)'; r.appendChild(c); body.appendChild(r); }
+    rows.forEach(function (cells) {
+      var r = el('tr');
+      cells.forEach(function (c) { var td = el('td'); if (c instanceof Node) td.appendChild(c); else td.textContent = esc(c); r.appendChild(td); });
+      body.appendChild(r);
+    });
+    tb.appendChild(body);
+  }
+  function pill(v) { return el('span', 'pill ' + v, ({ YES: 'ໃຊ້ງານ', NO: 'ປິດ', PENDING: 'ລໍຖ້າ', IN: 'ເຂົ້າ', OUT: 'ອອກ' })[v] || v); }
+  function avatar(s) { var a = el('span', 'av'); if (s.photo) a.style.backgroundImage = 'url(' + s.photo + ')'; else a.textContent = (s.name || '?').charAt(0).toUpperCase(); return a; }
+  function btn(t, cls, fn) { var b = el('button', 'btn sm ' + cls, t); b.onclick = fn; return b; }
+
+  /* ---------- modal ---------- */
+  function modal(build) { var b = $('box'); b.textContent = ''; build(b); $('modal').hidden = false; }
+  function closeModal() { $('modal').hidden = true; }
+  $('modal').onclick = function (e) { if (e.target === $('modal')) closeModal(); };
+  function field(box, label, input) { box.appendChild(el('label', 'f', label)); box.appendChild(input); return input; }
+  function inp(type, val) { var i = el('input'); i.type = type; i.value = val === undefined || val === null ? '' : val; return i; }
+  function acts(box, okText, onOk, extra) {
+    var a = el('div', 'acts'); if (extra) a.appendChild(extra);
+    a.appendChild(btn('ຍົກເລີກ', 'sec', closeModal));
+    var ok = btn(okText, '', function () { ok.disabled = true; onOk(function () { ok.disabled = false; }); }); a.appendChild(ok); box.appendChild(a);
+  }
+  function mErr(box) { var m = el('div', 'msg bad'); m.hidden = true; box.appendChild(m); return function (t) { m.hidden = !t; m.textContent = t || ''; }; }
+  function confirmBox(text, okText, fn) {
+    modal(function (b) { b.appendChild(el('h3', '', 'ຢືນຢັນ')); b.appendChild(el('p', '', text)); acts(b, okText, function (done) { fn(function () { done(); closeModal(); }); }); });
+  }
+
+  /* ---------- nav ---------- */
+  function buildNav() {
+    ['side', 'mnav'].forEach(function (id) {
+      var n = $(id); n.textContent = '';
+      if (id === 'side') n.appendChild(el('div', 'br', '🏨 Nakhone Champa'));
+      NAV.forEach(function (x) {
+        var b = el('button', cur === x[0] ? 'on' : '', id === 'side' ? x[1] + '  ' + x[2] : x[1] + ' ' + x[2]); b.onclick = function () { go(x[0]); }; n.appendChild(b);
+      });
+      if (id === 'side') { n.appendChild(el('div', 'sp')); var o = el('button', '', '🚪  ອອກຈາກລະບົບ'); o.onclick = function () { logout(); }; n.appendChild(o); }
+    });
+  }
+  function go(v) {
+    cur = v; buildNav();
+    ['over', 'staff', 'log', 'rep', 'set'].forEach(function (s) { $('v-' + s).hidden = s !== v; });
+    $('title').textContent = NAV.filter(function (x) { return x[0] === v; })[0][2];
+    load(v);
+  }
+  function load(v) { ({ over: loadOver, staff: loadStaff, log: loadLog, rep: loadRep, set: loadSet })[v](); }
+  $('refresh').onclick = function () { load(cur); };
+
+  /* ---------- login ---------- */
+  function logout(msg) {
+    AC = ''; $('l-go').disabled = false; try { sessionStorage.removeItem('nc_ac'); } catch (e) {}
+    $('app').hidden = true; $('login').hidden = false; $('ac').value = '';
+    var e = $('l-err'); e.hidden = !msg; e.textContent = msg || '';
+  }
+  function tryLogin(code, silent) {
+    $('l-go').disabled = true;
+    call('adminOverview', [code], function (r) {
+      $('l-go').disabled = false;
+      if (!r || !r.ok) { if (!silent) { $('l-err').hidden = false; $('l-err').textContent = (r && r.msg) || 'ເຂົ້າບໍ່ໄດ້'; } return; }
+      AC = code; try { sessionStorage.setItem('nc_ac', code); } catch (e) {}
+      $('login').hidden = true; $('app').hidden = false; $('l-err').hidden = true;
+      cur = 'over'; buildNav(); go('over'); renderOver(r);
+    }, function (e) { $('l-go').disabled = false; $('l-err').hidden = false; $('l-err').textContent = (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; });
+  }
+  $('l-go').onclick = function () { var c = $('ac').value.trim(); if (c) tryLogin(c); };
+  $('ac').onkeydown = function (e) { if (e.key === 'Enter') $('l-go').click(); };
+
+  /* ---------- overview ---------- */
+  function loadOver() { call('adminOverview', [AC], function (r) { if (r.ok) renderOver(r); else toast('bad', r.msg); }); }
+  function renderOver(r) {
+    var k = $('kpis'); k.textContent = '';
+    [[r.inside.length, 'ຢູ່ໃນໂຮງແຮມຕອນນີ້'], [r.counts.active + '/' + r.counts.total, 'ພະນັກງານໃຊ້ງານ'], [r.todayScans, 'ສະແກນມື້ນີ້'], [r.todayHours, 'ຊົ່ວໂມງມື້ນີ້'], [r.counts.pending, 'ລໍຖ້າອະນຸມັດ'], [r.missing.length, 'ລືມກົດອອກ']].forEach(function (x) {
+      var d = el('div', 'kpi'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); k.appendChild(d);
+    });
+    var w = $('over-warn'); w.textContent = '';
+    if (!r.hotelSet) { var m = el('div', 'msg warn', '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງຕຳແໜ່ງໂຮງແຮມ — ພະນັກງານຈະສະແກນບໍ່ໄດ້. ໄປທີ່ "ຕັ້ງຄ່າ" ເພື່ອຕັ້ງ.'); w.appendChild(m); }
+    if (r.counts.pending) { var p = el('div', 'msg warn', '⏳ ມີ ' + r.counts.pending + ' ຄົນລໍຖ້າອະນຸມັດ — ໄປທີ່ "ພະນັກງານ"'); w.appendChild(p); }
+    fill($('t-inside'), ['ຊື່', 'ເຂົ້າວຽກ', 'ເຮັດມາແລ້ວ'], r.inside.map(function (s) { return [s.name, s.since, s.hours + ' ຊມ']; }), 'ບໍ່ມີໃຜຢູ່ໃນໂຮງແຮມ');
+    fill($('t-miss'), ['ຊື່', 'ວັນທີ', 'ເຂົ້າ', ''], r.missing.map(function (s) {
+      return [s.name, s.date, s.inTime, btn('ແກ້ໄຂ', 'sec', function () { fixMissing(s); })];
+    }), 'ບໍ່ມີ ✅');
+    fill($('t-recent'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'ໄລຍະຫ່າງ'], r.recent.map(function (s) { return [s.date, s.time, s.name, pill(s.type), (s.dist || 0) + ' ມ']; }));
+    $('sheet-link').href = r.sheetUrl;
+  }
+  function fixMissing(s) { logForm({ date: s.date, time: '', type: 'OUT', name: s.name }, null, 'ເພີ່ມເວລາອອກວຽກທີ່ລືມ'); }
+
+  /* ---------- staff ---------- */
+  function loadStaff() { call('adminStaffList', [AC], function (r) { if (r.ok) { staff = r.list; renderStaff(); } else toast('bad', r.msg); }); }
+  $('st-q').oninput = function () { renderStaff(); };
+  function renderStaff() {
+    var q = $('st-q').value.trim().toLowerCase();
+    var rows = staff.filter(function (s) { return !q || (s.name + ' ' + s.position).toLowerCase().indexOf(q) >= 0; }).map(function (s) {
+      var n = el('span'); n.appendChild(avatar(s)); n.appendChild(el('b', '', s.name));
+      var a = el('span'); a.style.display = 'flex'; a.style.gap = '6px'; a.style.flexWrap = 'wrap';
+      a.appendChild(btn('ແກ້ໄຂ', 'sec', function () { staffForm(s); }));
+      if (s.status !== 'YES') a.appendChild(btn('ອະນຸມັດ', '', function () { setStatus(s, 'YES'); }));
+      else a.appendChild(btn('ປິດ', 'sec', function () { setStatus(s, 'NO'); }));
+      a.appendChild(btn('ລຶບ', 'red', function () { confirmBox('ລຶບ "' + s.name + '" ອອກຈາກລະບົບ? (ປະຫວັດເຂົ້າ-ອອກຍັງຢູ່)', 'ລຶບ', function (d) { call('adminStaffDelete', [AC, s.name], function (r) { d(); if (r.ok) { toast('ok', 'ລຶບແລ້ວ'); loadStaff(); } else toast('bad', r.msg); }); }); }));
+      return [n, s.position, s.code, pill(s.status), s.registered, a];
+    });
+    fill($('t-staff'), ['ຊື່', 'ຕຳແໜ່ງ', 'ລະຫັດ', 'ສະຖານະ', 'ລົງທະບຽນ', ''], rows, 'ຍັງບໍ່ມີພະນັກງານ');
+  }
+  function setStatus(s, st) { call('adminStaffUpdate', [AC, s.name, { status: st }], function (r) { if (r.ok) { toast('ok', 'ອັບເດດແລ້ວ'); loadStaff(); } else toast('bad', r.msg); }); }
+  $('st-add').onclick = function () { staffForm(null); };
+  function staffForm(s) {
+    modal(function (b) {
+      b.appendChild(el('h3', '', s ? 'ແກ້ໄຂພະນັກງານ' : 'ເພີ່ມພະນັກງານ'));
+      if (s) { var ph = el('div', 'photo-big'); if (s.photo) ph.style.backgroundImage = 'url(' + s.photo + ')'; else ph.textContent = '👤'; b.appendChild(ph); }
+      var n = field(b, 'ຊື່ ແລະ ນາມສະກຸນ', inp('text', s && s.name));
+      var p = field(b, 'ຕຳແໜ່ງ', inp('text', s && s.position));
+      var c = field(b, 'ລະຫັດພະນັກງານ (4-10 ຕົວ)', inp('text', s && s.code));
+      var st = el('select'); [['YES', 'ໃຊ້ງານ'], ['PENDING', 'ລໍຖ້າອະນຸມັດ'], ['NO', 'ປິດ']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; st.appendChild(op); });
+      st.value = s ? s.status : 'YES'; field(b, 'ສະຖານະ', st);
+      var e = mErr(b);
+      acts(b, 'ບັນທຶກ', function (done) {
+        var f = { name: n.value.trim(), position: p.value.trim(), code: c.value.trim(), status: st.value };
+        var fn = s ? 'adminStaffUpdate' : 'adminStaffAdd', args = s ? [AC, s.name, f] : [AC, f];
+        call(fn, args, function (r) { done(); if (r.ok) { closeModal(); toast('ok', 'ບັນທຶກແລ້ວ'); loadStaff(); } else e(r.msg); }, function (x) { done(); e((x && x.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+      });
+    });
+  }
+
+  /* ---------- log ---------- */
+  function today() { var d = new Date(Date.now() + 7 * 3600000); return d.toISOString().slice(0, 10); }
+  function monthStart() { return today().slice(0, 8) + '01'; }
+  function fillNames(sel, withAll) {
+    var keep = sel.value; sel.textContent = '';
+    if (withAll) { var o = el('option', '', 'ທຸກຄົນ'); o.value = ''; sel.appendChild(o); }
+    staff.forEach(function (s) { var o = el('option', '', s.name); o.value = s.name; sel.appendChild(o); });
+    sel.value = keep;
+  }
+  function loadLog() {
+    if (!$('lg-from').value) { $('lg-from').value = monthStart(); $('lg-to').value = today(); }
+    var go2 = function () { fillNames($('lg-name'), true); queryLog(); };
+    if (!staff.length) call('adminStaffList', [AC], function (r) { if (r.ok) staff = r.list; go2(); }); else go2();
+  }
+  $('lg-go').onclick = queryLog;
+  function queryLog() {
+    call('adminLogList', [AC, $('lg-from').value, $('lg-to').value, $('lg-name').value], function (r) {
+      if (!r.ok) return toast('bad', r.msg);
+      logRows = r.rows;
+      $('lg-info').textContent = 'ທັງໝົດ ' + r.total + ' ລາຍການ' + (r.truncated ? ' (ສະແດງ 1500 ລາຍການຫຼ້າສຸດ — ຫຍໍ້ຊ່ວງວັນທີ)' : '');
+      fill($('t-log'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'ໄລຍະຫ່າງ', 'ຊົ່ວໂມງ', 'ແຫຼ່ງ', ''], r.rows.map(function (x) {
+        var a = el('span'); a.style.display = 'flex'; a.style.gap = '6px';
+        a.appendChild(btn('ແກ້', 'sec', function () { logForm(x, x, 'ແກ້ໄຂບັນທຶກ'); }));
+        a.appendChild(btn('ລຶບ', 'red', function () { confirmBox('ລຶບບັນທຶກ ' + x.name + ' ' + x.date + ' ' + x.time + '?', 'ລຶບ', function (d) { call('adminLogDelete', [AC, x.row, x.ts], function (r2) { d(); if (r2.ok) { toast('ok', 'ລຶບແລ້ວ'); queryLog(); } else toast('bad', r2.msg); }); }); }));
+        return [x.date, x.time, x.name, pill(x.type), x.src === 'ADMIN' ? '-' : (x.dist || 0) + ' ມ', x.hours === '' || x.hours === null ? '' : x.hours, x.src === 'ADMIN' ? '✎ admin' : 'ມືຖື', a];
+      }), 'ບໍ່ມີບັນທຶກໃນຊ່ວງນີ້');
+    });
+  }
+  $('lg-add').onclick = function () { logForm({ date: today(), time: '', type: 'IN', name: '' }, null, 'ເພີ່ມບັນທຶກເຂົ້າ-ອອກ'); };
+  function logForm(v, orig, title) {
+    var go3 = function () {
+      modal(function (b) {
+        b.appendChild(el('h3', '', title)); b.appendChild(el('div', 'hint', 'ໃຊ້ແກ້ໄຂກໍລະນີລືມກົດ ຫຼື ຜິດພາດ. ຊົ່ວໂມງຈະຄິດໃໝ່ອັດຕະໂນມັດ.'));
+        var nm = el('select'); fillNames(nm, false); nm.value = v.name; field(b, 'ພະນັກງານ', nm);
+        var d = field(b, 'ວັນທີ', inp('date', v.date));
+        var t = field(b, 'ເວລາ', inp('time', v.time ? v.time.slice(0, 5) : '')); 
+        var ty = el('select'); [['IN', 'ເຂົ້າວຽກ'], ['OUT', 'ອອກວຽກ']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; ty.appendChild(op); }); ty.value = v.type; field(b, 'ປະເພດ', ty);
+        var e = mErr(b);
+        acts(b, 'ບັນທຶກ', function (done) {
+          var f = { name: nm.value, date: d.value, time: t.value, type: ty.value };
+          var fn = orig ? 'adminLogUpdate' : 'adminLogAdd', args = orig ? [AC, orig.row, orig.ts, f] : [AC, f];
+          call(fn, args, function (r) { done(); if (r.ok) { closeModal(); toast('ok', 'ບັນທຶກແລ້ວ'); if (cur === 'log') queryLog(); else loadOver(); } else e(r.msg); }, function (x) { done(); e((x && x.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); });
+        });
+      });
+    };
+    if (!staff.length) call('adminStaffList', [AC], function (r) { if (r.ok) staff = r.list; go3(); }); else go3();
+  }
+  function csv(name, head, rows) {
+    var q = function (x) { x = x === null || x === undefined ? '' : String(x); if (/^[=+\-@]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
+    var txt = '\ufeff' + [head].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('lg-csv').onclick = function () { csv('log_' + today() + '.csv', ['date', 'time', 'name', 'type', 'dist_m', 'hours', 'source'], logRows.map(function (x) { return [x.date, x.time, x.name, x.type, x.dist, x.hours, x.src]; })); };
+
+  /* ---------- report ---------- */
+  function loadRep() { if (!$('rp-m').value) $('rp-m').value = today().slice(0, 7); runRep(); }
+  $('rp-go').onclick = runRep;
+  function runRep() {
+    call('adminReport', [AC, $('rp-m').value], function (r) {
+      if (!r.ok) return toast('bad', r.msg);
+      repData = r;
+      fill($('t-rep'), ['ພະນັກງານ', 'ຕຳແໜ່ງ', 'ມື້ເຮັດວຽກ', 'ຮອບ', 'ຊົ່ວໂມງລວມ', 'ລືມກົດອອກ'], r.staff.map(function (s) { return [s.name, s.position, s.days, s.sessions, s.hours, s.missing || '']; }));
+      fill($('t-repd'), ['ວັນທີ', 'ຊື່', 'ເຂົ້າ', 'ອອກ', 'ຊົ່ວໂມງ', 'ໝາຍເຫດ'], r.sessions.map(function (s) { return [s.date, s.name, s.inTime, s.outTime, s.hours === null ? '' : s.hours, s.missing ? 'ລືມກົດອອກ' : (s.open ? 'ກຳລັງເຮັດ' : '')]; }));
+    });
+  }
+  $('rp-csv').onclick = function () { if (!repData) return; csv('report_' + repData.ym + '.csv', ['date', 'name', 'in', 'out', 'hours', 'note'], repData.sessions.map(function (s) { return [s.date, s.name, s.inTime, s.outTime, s.hours, s.missing ? 'missing out' : '']; })); };
+  $('rp-print').onclick = function () { window.print(); };
+
+  /* ---------- settings ---------- */
+  var S = {};
+  function loadSet() {
+    call('adminSettingsGet', [AC], function (r) {
+      if (!r.ok) return toast('bad', r.msg);
+      S = r.settings;
+      $('s-lat').value = S.HOTEL_LAT; $('s-lng').value = S.HOTEL_LNG;
+      $('loc-now').textContent = (S.HOTEL_LAT !== '' && S.HOTEL_LNG !== '') ? 'ຕັ້ງໄວ້ແລ້ວ: ' + S.HOTEL_LAT + ', ' + S.HOTEL_LNG : '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງຕຳແໜ່ງ';
+      $('s-rad').value = S.RADIUS_M; $('s-acc').value = S.MAX_ACCURACY_M; $('s-shift').value = S.MAX_SHIFT_HOURS; $('s-gap').value = S.MIN_GAP_SECONDS;
+      $('s-mail').value = S.ADMIN_EMAIL; $('s-auto').value = String(S.AUTO_APPROVE || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
+      $('s-notify').value = String(S.NOTIFY_EACH_SCAN || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
+    });
+  }
+  $('loc-gps').onclick = function () {
+    if (!navigator.geolocation) return toast('bad', 'ອຸປະກອນນີ້ບໍ່ຮອງຮັບ GPS');
+    $('loc-gps').disabled = true;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      $('loc-gps').disabled = false;
+      var a = Math.round(p.coords.accuracy);
+      confirmBox('ຕັ້ງຕຳແໜ່ງນີ້ເປັນໂຮງແຮມ? (' + p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6) + ' ±' + a + ' ມ). ຄວນກົດຕອນຢືນກາງໂຮງແຮມ.', 'ຕັ້ງຕຳແໜ່ງ', function (d) {
+        call('adminSetLocation', [AC, p.coords.latitude, p.coords.longitude, p.coords.accuracy], function (r) { d(); if (r.ok) { toast('ok', 'ຕັ້ງຕຳແໜ່ງແລ້ວ'); loadSet(); } else toast('bad', r.msg); });
+      });
+    }, function () { $('loc-gps').disabled = false; toast('bad', 'ອ່ານຕຳແໜ່ງບໍ່ໄດ້ — ອະນຸຍາດ Location ໃຫ້ browser'); }, { enableHighAccuracy: true, timeout: 20000 });
+  };
+  $('loc-save').onclick = function () {
+    var la = parseFloat($('s-lat').value), ln = parseFloat($('s-lng').value);
+    if (isNaN(la) || isNaN(ln)) return toast('bad', 'ໃສ່ຕົວເລກ Latitude / Longitude');
+    call('adminSetLocation', [AC, la, ln, 0], function (r) { if (r.ok) { toast('ok', 'ບັນທຶກແລ້ວ'); loadSet(); } else toast('bad', r.msg); });
+  };
+  $('set-save').onclick = function () {
+    var o = { RADIUS_M: $('s-rad').value, MAX_ACCURACY_M: $('s-acc').value, MAX_SHIFT_HOURS: $('s-shift').value, MIN_GAP_SECONDS: $('s-gap').value, ADMIN_EMAIL: $('s-mail').value.trim(), AUTO_APPROVE: $('s-auto').value, NOTIFY_EACH_SCAN: $('s-notify').value };
+    call('adminSettingsSave', [AC, o], function (r) { if (r.ok) toast('ok', 'ບັນທຶກການຕັ້ງຄ່າແລ້ວ'); else toast('bad', r.msg); });
+  };
+  $('ac-save').onclick = function () {
+    var n = $('s-newac').value.trim();
+    if (!/^[A-Za-z0-9]{6,20}$/.test(n)) return toast('bad', 'ລະຫັດຕ້ອງ 6-20 ຕົວ (ຕົວເລກ/ຕົວອັກສອນ)');
+    call('adminChangeCode', [AC, n], function (r) { if (r.ok) { AC = n; try { sessionStorage.setItem('nc_ac', n); } catch (e) {} $('s-newac').value = ''; toast('ok', 'ປ່ຽນລະຫັດແລ້ວ — ໃຊ້ລະຫັດໃໝ່ຄັ້ງຕໍ່ໄປ'); } else toast('bad', r.msg); });
+  };
+
+  var sv = ''; try { sv = sessionStorage.getItem('nc_ac') || ''; } catch (e) {}
+  if (sv) tryLogin(sv, true);
+})();
+</script>
+</body>
+</html>

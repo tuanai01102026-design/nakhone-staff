@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Nakhone Champa - Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f4;--card:#fff;--ink:#10231f;--mut:#5f736e;--line:#e1e8e6;--pri:#0f766e;--pri2:#14b8a6;--in:#0f9d58;--out:#e8590c;--bad:#c92a2a;--badbg:#fff0f0;--okbg:#e9f9f1;--warn:#a16207;--warnbg:#fff8e1;--sh:0 8px 28px rgba(16,35,31,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1513;--card:#13211e;--ink:#e8f3f0;--mut:#8aa39d;--line:#223633;--pri:#2dd4bf;--pri2:#0f766e;--badbg:#341616;--okbg:#10291f;--warnbg:#2f2610;--warn:#facc15;--sh:0 8px 28px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Noto Sans Lao','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;padding:0 0 env(safe-area-inset-bottom)}
+.hero{background:linear-gradient(145deg,#0b5d57,#0f766e 55%,#14b8a6);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 20px 70px;border-radius:0 0 32px 32px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;opacity:.95}
+.logo{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px}
+.hero h1{margin:18px 0 2px;font-size:24px;font-weight:800}
+.hero p{margin:0;opacity:.85;font-size:14px}
+.pull{margin-top:-48px;padding:0 16px 24px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:20px;margin-bottom:14px;border:1px solid var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+input[type=text],input[type=password],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input:focus{border-color:var(--pri)}
+.code-in{letter-spacing:6px;text-align:center;font-weight:700;font-size:22px!important}
+.btn{width:100%;border:0;font:inherit;font-weight:700;font-size:17px;padding:15px;border-radius:16px;background:var(--pri);color:#fff;cursor:pointer;margin-top:16px}
+html:not([data-x]) .btn{color:#fff}
+@media (prefers-color-scheme:dark){.btn{color:#042f2a}}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--line);margin-top:10px}
+.link{background:none;border:0;color:var(--pri);font:inherit;font-weight:600;padding:12px;width:100%;cursor:pointer;margin-top:4px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:12px}
+.chk input{width:18px;height:18px}
+.err{background:var(--badbg);color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.5}
+.okb{background:var(--okbg);color:var(--in);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.5}
+.who{display:flex;align-items:center;gap:14px}
+.av{width:58px;height:58px;border-radius:50%;background:var(--bg) center/cover;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--pri);flex:none}
+.who b{font-size:18px;display:block}.who span{color:var(--mut);font-size:14px}
+.zone{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;margin-top:14px;background:var(--bg);color:var(--mut)}
+.zone i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.zone.in{background:var(--okbg);color:var(--in)}.zone.in i{background:var(--in);box-shadow:0 0 0 4px rgba(15,157,88,.2)}
+.zone.out{background:var(--badbg);color:var(--bad)}.zone.out i{background:var(--bad)}
+.zone.warn{background:var(--warnbg);color:var(--warn)}.zone.warn i{background:var(--warn)}
+.status{text-align:center;padding:10px 0 4px}
+.status small{color:var(--mut);font-size:14px}
+.timer{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:2px 0}
+.timer.idle{color:var(--mut);font-size:30px}
+.big{width:100%;border:0;border-radius:26px;padding:26px 10px;font:inherit;font-size:24px;font-weight:800;color:#fff;cursor:pointer;margin-top:14px;box-shadow:0 12px 26px rgba(0,0,0,.18)}
+.big.in{background:linear-gradient(135deg,#0f9d58,#34d399)}.big.out{background:linear-gradient(135deg,#e8590c,#fb923c)}
+.big:disabled{opacity:.55;box-shadow:none}.big small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:var(--sh)}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mut)}
+h3{margin:4px 0 12px;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}.row b{font-size:15px}.row span{color:var(--mut)}
+.tag{font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;margin-left:6px}
+.tag.open{background:var(--okbg);color:var(--in)}.tag.miss{background:var(--warnbg);color:var(--warn)}
+.photo-pick{display:flex;align-items:center;gap:14px;margin-top:6px}
+.thumb{width:76px;height:76px;border-radius:50%;background:var(--bg);border:2px dashed var(--line);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.pbtn{display:inline-block;padding:11px 16px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-weight:700;font-size:14px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:9}
+.sheet .card{width:100%;max-width:380px;text-align:center;margin:0}
+.sheet .ic{font-size:54px}.sheet h2{margin:6px 0}.sheet .t{font-size:38px;font-weight:800;margin:6px 0}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- LOGIN -->
+<section id="s-login">
+  <div class="hero"><div class="brand"><div class="logo">🏨</div>ໂຮງແຮມ ນະຄອນຈຳປາ</div>
+    <h1>ເຂົ້າ - ອອກ ວຽກ</h1><p>ໃສ່ລະຫັດຂອງທ່ານເພື່ອເລີ່ມ</p></div>
+  <div class="pull"><div class="card">
+    <label for="code">ລະຫັດພະນັກງານ</label>
+    <input id="code" class="code-in" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <label class="chk"><input type="checkbox" id="remember" checked> ຈື່ລະຫັດໃນເຄື່ອງນີ້</label>
+    <div id="l-err" class="err" hidden></div>
+    <button id="l-go" class="btn">ເຂົ້າສູ່ລະບົບ</button>
+    <button id="l-reg" class="link">ຍັງບໍ່ມີບັນຊີ? ລົງທະບຽນ</button>
+  </div></div>
+</section>
+
+<!-- REGISTER -->
+<section id="s-reg" hidden>
+  <div class="hero"><div class="brand"><div class="logo">🏨</div>ໂຮງແຮມ ນະຄອນຈຳປາ</div>
+    <h1>ລົງທະບຽນພະນັກງານ</h1><p>ຕ້ອງຢູ່ໃນເຂດໂຮງແຮມຕອນລົງທະບຽນ</p></div>
+  <div class="pull"><div class="card">
+    <label for="r-name">ຊື່ ແລະ ນາມສະກຸນ</label><input id="r-name" type="text" maxlength="40" autocomplete="off">
+    <label for="r-pos">ຕຳແໜ່ງ / ພະແນກ</label><input id="r-pos" type="text" maxlength="30" autocomplete="off">
+    <label for="r-code">ຕັ້ງລະຫັດຂອງທ່ານ (4-10 ຕົວ)</label><input id="r-code" class="code-in" type="password" inputmode="numeric" maxlength="10" autocomplete="off">
+    <label>ຮູບຖ່າຍ</label>
+    <div class="photo-pick"><div class="thumb" id="thumb">👤</div>
+      <label class="pbtn" for="r-photo" style="margin:0">ເລືອກ / ຖ່າຍຮູບ</label>
+      <input id="r-photo" type="file" accept="image/*" hidden></div>
+    <div id="r-err" class="err" hidden></div>
+    <button id="r-go" class="btn">ລົງທະບຽນ</button>
+    <button id="r-back" class="link">← ກັບໄປໜ້າເຂົ້າສູ່ລະບົບ</button>
+  </div></div>
+</section>
+
+<!-- HOME -->
+<section id="s-home" hidden>
+  <div class="hero"><div class="brand"><div class="logo">🏨</div>ໂຮງແຮມ ນະຄອນຈຳປາ</div>
+    <h1 id="h-hello">ສະບາຍດີ</h1><p id="h-date"></p></div>
+  <div class="pull">
+    <div class="card">
+      <div class="who"><div class="av" id="h-av"></div><div><b id="h-name"></b><span id="h-pos"></span></div></div>
+      <div class="zone" id="zone"><i></i><span id="zone-t">ກຳລັງກວດຕຳແໜ່ງ...</span></div>
+      <div class="status"><small id="st-label">ຍັງບໍ່ໄດ້ເຂົ້າວຽກ</small><div class="timer idle" id="timer">--:--:--</div><small id="st-since"></small></div>
+      <div id="h-msg" class="err" hidden></div>
+      <button id="big" class="big in" disabled>ເຂົ້າວຽກ<small>ກົດເພື່ອບັນທຶກເວລາ</small></button>
+      <button id="z-ref" class="link">🔄 ກວດຕຳແໜ່ງໃໝ່</button>
+    </div>
+    <div class="grid" style="margin-bottom:14px">
+      <div class="stat"><b id="s-today">0</b><span>ຊົ່ວໂມງມື້ນີ້</span></div>
+      <div class="stat"><b id="s-month">0</b><span>ຊົ່ວໂມງເດືອນນີ້</span></div>
+      <div class="stat"><b id="s-days">0</b><span>ມື້ເຮັດວຽກ</span></div>
+    </div>
+    <div class="card"><h3>ປະຫວັດຫຼ້າສຸດ</h3><div id="hist"></div></div>
+    <button id="logout" class="btn ghost">ອອກຈາກລະບົບ</button>
+    <div class="foot">Nakhone Champa Hotel · Pakse</div>
+  </div>
+</section>
+</div>
+
+<div class="sheet" id="done" hidden><div class="card"><div class="ic" id="d-ic">✅</div><h2 id="d-t"></h2><div class="t" id="d-time"></div><div id="d-sub" style="color:var(--mut);font-size:14px"></div><button class="btn" id="d-ok">ຕົກລົງ</button></div></div>
+
+<script>
+// ===== ຖ້າໃຊ້ເທິງ Apps Script ບໍ່ຕ້ອງແກ້ຫຍັງ. ຖ້າວາງໃນເວັບອື່ນ ໃຫ້ໃສ່ລິ້ງ /exec ຢູ່ບ່ອນນີ້ =====
+var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3cT9PxZ9CNnuHWnIwsni5C7MFikPDhNG033OhX23Ea-h/exec';
+(function () {
+  window.google = window.google || {};
+  if (window.google.script && window.google.script.run) return;
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        var onOk = ok || function () {}, onFail = fail || function () {};
+        if (!/^https:\/\/script\.google\.com\//.test(API_URL)) { onFail({ message: 'ຍັງບໍ່ໄດ້ຕັ້ງ API_URL' }); return; }
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: String(name), args: args }), redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.error) onFail({ message: j.error }); else onOk(j.result); })
+          .catch(function () { onFail({ message: 'ເຊື່ອມຕໍ່ລະບົບບໍ່ໄດ້ (ກວດອິນເຕີເນັດ)' }); });
+      };
+    } });
+  }
+  window.google.script = { run: runner(null, null) };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var code = '', home = null, geo = null, zone = null, tick = null, busy = false, photo = null;
+
+  function show(id) { ['s-login', 's-reg', 's-home'].forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function err(id, msg) { var e = $(id); e.hidden = !msg; e.className = 'err'; e.textContent = msg || ''; }
+  function api() { return google.script.run; }
+  function fail(id) { return function (e) { busy = false; err(id, (e && e.message) || 'ມີບັນຫາ ລອງໃໝ່'); setBusyAll(false); }; }
+  function setBusyAll(on) { busy = on; ['l-go', 'r-go'].forEach(function (b) { $(b).disabled = on; }); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  /* ---------- GPS ---------- */
+  function getPos() {
+    return new Promise(function (res, rej) {
+      if (!navigator.geolocation) return rej({ code: 0 });
+      navigator.geolocation.getCurrentPosition(function (p) {
+        res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy });
+      }, rej, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+  }
+  function geoMsg(e) {
+    if (e && e.code === 1) return 'ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ຕຳແໜ່ງ. ເປີດ Location ໃນມືຖື ແລະ ອະນຸຍາດ browser ນີ້ ແລ້ວລອງໃໝ່.';
+    if (e && e.code === 3) return 'ຫາຕຳແໜ່ງດົນເກີນໄປ. ຍ້າຍໄປບ່ອນໂລ່ງ ແລ້ວລອງໃໝ່.';
+    return 'ອ່ານຕຳແໜ່ງບໍ່ໄດ້. ກວດວ່າເປີດ GPS / Location ແລ້ວ.';
+  }
+
+  /* ---------- login ---------- */
+  function doLogin(c, auto) {
+    if (busy) return;
+    if (!/^[A-Za-z0-9]{3,20}$/.test(c)) { err('l-err', 'ກະລຸນາໃສ່ລະຫັດໃຫ້ຖືກຕ້ອງ'); return; }
+    setBusyAll(true); err('l-err', '');
+    $('l-go').textContent = 'ກຳລັງເຂົ້າ...';
+    api().withSuccessHandler(function (r) {
+      setBusyAll(false); $('l-go').textContent = 'ເຂົ້າສູ່ລະບົບ';
+      if (!r || !r.ok) { if (auto) store('nc_code', null); err('l-err', (r && r.msg) || 'ເຂົ້າບໍ່ໄດ້'); show('s-login'); return; }
+      code = c; home = r;
+      if ($('remember').checked) store('nc_code', c); else store('nc_code', null);
+      enterHome();
+    }).withFailureHandler(function (e) { setBusyAll(false); $('l-go').textContent = 'ເຂົ້າສູ່ລະບົບ'; err('l-err', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); }).staffHome(c);
+  }
+  $('l-go').onclick = function () { doLogin($('code').value.trim()); };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') $('l-go').click(); };
+  $('l-reg').onclick = function () { err('r-err', ''); show('s-reg'); };
+  $('r-back').onclick = function () { show('s-login'); };
+  $('logout').onclick = function () { store('nc_code', null); code = ''; home = null; clearInterval(tick); $('code').value = ''; show('s-login'); };
+
+  /* ---------- home ---------- */
+  function fmtDur(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return [h, m, x].map(function (n) { return n < 10 ? '0' + n : '' + n; }).join(':'); }
+  var offset = 0;
+  function enterHome() {
+    show('s-home');
+    offset = (home.serverNow || Date.now()) - Date.now();
+    $('h-name').textContent = home.name; $('h-pos').textContent = home.position || '';
+    $('h-hello').textContent = 'ສະບາຍດີ, ' + home.name.split(' ')[0];
+    var av = $('h-av'); av.textContent = '';
+    if (home.photo) av.style.backgroundImage = 'url(' + home.photo + ')'; else { av.style.backgroundImage = ''; av.textContent = home.name.charAt(0).toUpperCase(); }
+    $('h-date').textContent = new Date(Date.now() + offset).toLocaleDateString('lo-LA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('s-today').textContent = home.today; $('s-month').textContent = home.month; $('s-days').textContent = home.monthDays;
+    renderHist(); renderShift(); checkZone();
+  }
+  function renderShift() {
+    clearInterval(tick);
+    var b = $('big'), t = $('timer');
+    if (home.onShift) {
+      $('st-label').textContent = 'ກຳລັງເຮັດວຽກ'; $('st-since').textContent = 'ເຂົ້າວຽກຕັ້ງແຕ່ ' + home.onShift.since;
+      t.className = 'timer'; b.className = 'big out'; b.firstChild.nodeValue = 'ອອກວຽກ';
+      var up = function () { t.textContent = fmtDur(Date.now() + offset - home.onShift.sinceMs); }; up(); tick = setInterval(up, 1000);
+    } else {
+      $('st-label').textContent = 'ຍັງບໍ່ໄດ້ເຂົ້າວຽກ'; $('st-since').textContent = '';
+      t.className = 'timer idle'; t.textContent = '--:--:--'; b.className = 'big in'; b.firstChild.nodeValue = 'ເຂົ້າວຽກ';
+    }
+    updateBig();
+  }
+  function renderHist() {
+    var box = $('hist'); box.textContent = '';
+    if (!home.recent.length) { box.innerHTML = '<div class="row"><span>ຍັງບໍ່ມີປະຫວັດ</span></div>'; return; }
+    home.recent.slice(0, 10).forEach(function (s) {
+      var r = document.createElement('div'); r.className = 'row';
+      var l = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+      b.textContent = s.date; l.appendChild(b); l.appendChild(document.createElement('br'));
+      sp.textContent = s.inTime + ' → ' + (s.outTime || '...'); l.appendChild(sp);
+      var rt = document.createElement('div'), h = document.createElement('b');
+      h.textContent = s.hours !== null && s.hours !== undefined ? s.hours + ' ຊມ' : '';
+      rt.appendChild(h);
+      if (s.open) { var o = document.createElement('span'); o.className = 'tag open'; o.textContent = 'ກຳລັງເຮັດ'; rt.appendChild(o); }
+      if (s.missing) { var m = document.createElement('span'); m.className = 'tag miss'; m.textContent = 'ລືມກົດອອກ'; rt.appendChild(m); }
+      r.appendChild(l); r.appendChild(rt); box.appendChild(r);
+    });
+  }
+  function updateBig() { $('big').disabled = busy || !(zone && zone.ok && zone.inside && zone.accOk); }
+  function checkZone() {
+    zone = null; var z = $('zone'); z.className = 'zone'; $('zone-t').textContent = 'ກຳລັງກວດຕຳແໜ່ງ...'; err('h-msg', ''); updateBig();
+    getPos().then(function (p) {
+      geo = p;
+      api().withSuccessHandler(function (r) {
+        zone = r;
+        if (!r.ok) { z.className = 'zone warn'; $('zone-t').textContent = r.msg; }
+        else if (!r.accOk) { z.className = 'zone warn'; $('zone-t').textContent = 'GPS ບໍ່ແມ່ນຍຳ (±' + r.acc + ' ມ) ກົດກວດໃໝ່'; }
+        else if (r.inside) { z.className = 'zone in'; $('zone-t').textContent = 'ຢູ່ໃນເຂດໂຮງແຮມ'; }
+        else { z.className = 'zone out'; $('zone-t').textContent = 'ຢູ່ນອກເຂດ (ຫ່າງ ' + r.dist + ' ມ)'; }
+        updateBig();
+      }).withFailureHandler(function () { z.className = 'zone warn'; $('zone-t').textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; }).zoneCheck(p.lat, p.lng, p.acc);
+    }).catch(function (e) { z.className = 'zone warn'; $('zone-t').textContent = 'ບໍ່ພົບຕຳແໜ່ງ'; err('h-msg', geoMsg(e)); });
+  }
+  $('z-ref').onclick = checkZone;
+
+  $('big').onclick = function () {
+    if (busy) return; busy = true; updateBig(); err('h-msg', '');
+    getPos().then(function (p) {
+      api().withSuccessHandler(function (r) {
+        busy = false;
+        if (!r || !r.ok) { err('h-msg', (r && r.msg) || 'ບັນທຶກບໍ່ໄດ້'); updateBig(); checkZone(); return; }
+        var isIn = r.type === 'IN';
+        $('d-ic').textContent = isIn ? '✅' : '👋'; $('d-t').textContent = isIn ? 'ເຂົ້າວຽກສຳເລັດ' : 'ອອກວຽກສຳເລັດ';
+        $('d-time').textContent = r.time.substring(0, 5);
+        $('d-sub').textContent = isIn ? 'ຂໍໃຫ້ມື້ນີ້ເຮັດວຽກສະດວກ' : 'ມື້ນີ້ເຮັດ ' + r.hours + ' ຊົ່ວໂມງ. ຂອບໃຈ!';
+        $('done').hidden = false;
+        api().withSuccessHandler(function (h) { if (h && h.ok) { home = h; enterHome(); } }).staffHome(code);
+      }).withFailureHandler(function (e) { busy = false; err('h-msg', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); updateBig(); }).checkin(code, p.lat, p.lng, p.acc);
+    }).catch(function (e) { busy = false; err('h-msg', geoMsg(e)); updateBig(); });
+  };
+  $('d-ok').onclick = function () { $('done').hidden = true; };
+
+  /* ---------- register ---------- */
+  function resizePhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) throw new Error('size');
+          var k = Math.min(1, 320 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(img, 0, 0, cw, ch);
+          var q = 0.8, out = c.toDataURL('image/jpeg', q);
+          while (out.length > 40000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+          URL.revokeObjectURL(url); if (out.length > 40000) reject(new Error('big')); else resolve(out);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('load')); };
+      img.src = url;
+    });
+  }
+  $('r-photo').onchange = function () {
+    var f = this.files && this.files[0]; photo = null; var th = $('thumb'); th.textContent = '👤';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { err('r-err', 'ກະລຸນາເລືອກໄຟລ໌ຮູບ'); return; }
+    resizePhoto(f).then(function (d) { photo = d; err('r-err', ''); th.textContent = ''; var im = document.createElement('img'); im.alt = ''; im.src = d; th.appendChild(im); })
+      .catch(function () { err('r-err', 'ເປີດຮູບນີ້ບໍ່ໄດ້ ລອງຮູບອື່ນ'); });
+  };
+  $('r-go').onclick = function () {
+    if (busy) return;
+    var n = $('r-name').value.trim(), p = $('r-pos').value.trim(), c = $('r-code').value.trim();
+    if (n.length < 2) return err('r-err', 'ກະລຸນາໃສ່ຊື່');
+    if (!/^[A-Za-z0-9]{4,10}$/.test(c)) return err('r-err', 'ລະຫັດຕ້ອງເປັນຕົວເລກ/ຕົວອັກສອນ 4-10 ຕົວ');
+    if (!photo) return err('r-err', 'ກະລຸນາເລືອກຮູບຖ່າຍ');
+    err('r-err', ''); setBusyAll(true); $('r-go').textContent = 'ກຳລັງກວດຕຳແໜ່ງ...';
+    var done = function () { setBusyAll(false); $('r-go').textContent = 'ລົງທະບຽນ'; };
+    getPos().then(function (g) {
+      api().withSuccessHandler(function (r) {
+        done();
+        if (!r || !r.ok) return err('r-err', (r && r.msg) || 'ລົງທະບຽນບໍ່ໄດ້');
+        if (r.status === 'YES') { $('code').value = c; $('remember').checked = true; doLogin(c); }
+        else { show('s-login'); $('l-err').hidden = false; $('l-err').className = 'okb'; $('l-err').textContent = 'ລົງທະບຽນແລ້ວ ກະລຸນາລໍຖ້າຜູ້ດູແລອະນຸຍາດ'; }
+      }).withFailureHandler(function (e) { done(); err('r-err', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); }).register(n, c, p, photo, g.lat, g.lng, g.acc);
+    }).catch(function (e) { done(); err('r-err', geoMsg(e)); });
+  };
+
+  var saved = load('nc_code');
+  if (saved) { $('code').value = saved; doLogin(saved, true); }
+})();
+</script>
+</body>
+</html>
