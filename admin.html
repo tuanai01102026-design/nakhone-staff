@@ -125,16 +125,16 @@ tr:last-child td{border-bottom:0}
       </section>
 
       <section id="v-set" hidden>
-        <div class="card"><h3>📍 ຕຳແໜ່ງໂຮງແຮມ</h3>
-          <div id="loc-now" class="hint"></div>
-          <div class="bar" style="margin-top:10px"><button class="btn" id="loc-gps">ໃຊ້ຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍ (ຢືນຢູ່ໂຮງແຮມ)</button></div>
-          <div class="two"><div><label class="f">Latitude</label><input id="s-lat" type="text"></div><div><label class="f">Longitude</label><input id="s-lng" type="text"></div></div>
-          <div class="acts" style="justify-content:flex-start"><button class="btn sec" id="loc-save">ບັນທຶກຕຳແໜ່ງທີ່ພິມ</button></div>
+        <div class="card"><h3>📶 Wi-Fi ໂຮງແຮມ</h3>
+          <div class="hint" style="margin:0 0 10px">ພະນັກງານຕ້ອງເຊື່ອມ Wi-Fi ຂອງໂຮງແຮມຈຶ່ງລົງທະບຽນ ແລະ ກົດເຂົ້າ/ອອກວຽກໄດ້. ລະບົບກວດຈາກ IP ອິນເຕີເນັດຂອງ Wi-Fi ນັ້ນ.</div>
+          <div id="net-now" class="hint"></div>
+          <div class="bar" style="margin-top:10px"><button class="btn" id="net-add">ເພີ່ມ Wi-Fi ທີ່ຂ້ອຍເຊື່ອມຢູ່ດຽວນີ້</button></div>
+          <label class="f">ລາຍການ IP ທີ່ອະນຸຍາດ (ຄັ່ນດ້ວຍ ຈຸດ , )</label><input id="s-ips" type="text">
+          <div class="hint">ເຊື່ອມ Wi-Fi ໂຮງແຮມກ່ອນ ແລ້ວກົດປຸ່ມຂ້າງເທິງ. ຖ້າມີຫຼາຍອິນເຕີເນັດ ໃຫ້ເຮັດຊ້ຳແຕ່ລະອັນ. ຖ້າ ISP ປ່ຽນ IP ຕ້ອງມາເພີ່ມໃໝ່.</div>
+          <div class="acts" style="justify-content:flex-start"><button class="btn sec" id="net-save">ບັນທຶກລາຍການ IP</button></div>
         </div>
         <div class="card"><h3>⚙️ ຕັ້ງຄ່າທົ່ວໄປ</h3>
           <div class="two">
-            <div><label class="f">ລັດສະໝີເຂດໂຮງແຮມ (ແມັດ)</label><input id="s-rad" type="number"><div class="hint">20 - 5000</div></div>
-            <div><label class="f">GPS ຜິດພາດສູງສຸດທີ່ຍອມຮັບ (ແມັດ)</label><input id="s-acc" type="number"></div>
             <div><label class="f">ຊົ່ວໂມງເຮັດວຽກສູງສຸດຕໍ່ຮອບ</label><input id="s-shift" type="number"><div class="hint">ເກີນນີ້ ລະບົບຖືວ່າລືມກົດອອກ</div></div>
             <div><label class="f">ຫ່າງສະແກນຄັ້ງຕໍ່ໄປ (ວິນາທີ)</label><input id="s-gap" type="number"></div>
             <div><label class="f">ອີເມລຮັບແຈ້ງເຕືອນ</label><input id="s-mail" type="email"></div>
@@ -281,13 +281,13 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
       var d = el('div', 'kpi'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); k.appendChild(d);
     });
     var w = $('over-warn'); w.textContent = '';
-    if (!r.hotelSet) { var m = el('div', 'msg warn', '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງຕຳແໜ່ງໂຮງແຮມ — ພະນັກງານຈະສະແກນບໍ່ໄດ້. ໄປທີ່ "ຕັ້ງຄ່າ" ເພື່ອຕັ້ງ.'); w.appendChild(m); }
+    if (!r.hotelSet) { var m = el('div', 'msg warn', '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງ Wi-Fi ໂຮງແຮມ — ພະນັກງານຈະສະແກນບໍ່ໄດ້. ເຊື່ອມ Wi-Fi ໂຮງແຮມ ແລ້ວໄປທີ່ "ຕັ້ງຄ່າ" ກົດ "ເພີ່ມ Wi-Fi ທີ່ຂ້ອຍເຊື່ອມຢູ່".'); w.appendChild(m); }
     if (r.counts.pending) { var p = el('div', 'msg warn', '⏳ ມີ ' + r.counts.pending + ' ຄົນລໍຖ້າອະນຸມັດ — ໄປທີ່ "ພະນັກງານ"'); w.appendChild(p); }
     fill($('t-inside'), ['ຊື່', 'ເຂົ້າວຽກ', 'ເຮັດມາແລ້ວ'], r.inside.map(function (s) { return [s.name, s.since, s.hours + ' ຊມ']; }), 'ບໍ່ມີໃຜຢູ່ໃນໂຮງແຮມ');
     fill($('t-miss'), ['ຊື່', 'ວັນທີ', 'ເຂົ້າ', ''], r.missing.map(function (s) {
       return [s.name, s.date, s.inTime, btn('ແກ້ໄຂ', 'sec', function () { fixMissing(s); })];
     }), 'ບໍ່ມີ ✅');
-    fill($('t-recent'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'ໄລຍະຫ່າງ'], r.recent.map(function (s) { return [s.date, s.time, s.name, pill(s.type), (s.dist || 0) + ' ມ']; }));
+    fill($('t-recent'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'IP'], r.recent.map(function (s) { return [s.date, s.time, s.name, pill(s.type), s.ip || '-']; }));
     $('sheet-link').href = r.sheetUrl;
   }
   function fixMissing(s) { logForm({ date: s.date, time: '', type: 'OUT', name: s.name }, null, 'ເພີ່ມເວລາອອກວຽກທີ່ລືມ'); }
@@ -348,11 +348,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
       if (!r.ok) return toast('bad', r.msg);
       logRows = r.rows;
       $('lg-info').textContent = 'ທັງໝົດ ' + r.total + ' ລາຍການ' + (r.truncated ? ' (ສະແດງ 1500 ລາຍການຫຼ້າສຸດ — ຫຍໍ້ຊ່ວງວັນທີ)' : '');
-      fill($('t-log'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'ໄລຍະຫ່າງ', 'ຊົ່ວໂມງ', 'ແຫຼ່ງ', ''], r.rows.map(function (x) {
+      fill($('t-log'), ['ວັນທີ', 'ເວລາ', 'ຊື່', 'ປະເພດ', 'IP', 'ຊົ່ວໂມງ', 'ແຫຼ່ງ', ''], r.rows.map(function (x) {
         var a = el('span'); a.style.display = 'flex'; a.style.gap = '6px';
         a.appendChild(btn('ແກ້', 'sec', function () { logForm(x, x, 'ແກ້ໄຂບັນທຶກ'); }));
         a.appendChild(btn('ລຶບ', 'red', function () { confirmBox('ລຶບບັນທຶກ ' + x.name + ' ' + x.date + ' ' + x.time + '?', 'ລຶບ', function (d) { call('adminLogDelete', [AC, x.row, x.ts], function (r2) { d(); if (r2.ok) { toast('ok', 'ລຶບແລ້ວ'); queryLog(); } else toast('bad', r2.msg); }); }); }));
-        return [x.date, x.time, x.name, pill(x.type), x.src === 'ADMIN' ? '-' : (x.dist || 0) + ' ມ', x.hours === '' || x.hours === null ? '' : x.hours, x.src === 'ADMIN' ? '✎ admin' : 'ມືຖື', a];
+        return [x.date, x.time, x.name, pill(x.type), x.src === 'ADMIN' ? '-' : (x.ip || '-'), x.hours === '' || x.hours === null ? '' : x.hours, x.src === 'ADMIN' ? '✎ admin' : 'ມືຖື', a];
       }), 'ບໍ່ມີບັນທຶກໃນຊ່ວງນີ້');
     });
   }
@@ -380,7 +380,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     var txt = '\ufeff' + [head].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
-  $('lg-csv').onclick = function () { csv('log_' + today() + '.csv', ['date', 'time', 'name', 'type', 'dist_m', 'hours', 'source'], logRows.map(function (x) { return [x.date, x.time, x.name, x.type, x.dist, x.hours, x.src]; })); };
+  $('lg-csv').onclick = function () { csv('log_' + today() + '.csv', ['date', 'time', 'name', 'type', 'ip', 'hours', 'source'], logRows.map(function (x) { return [x.date, x.time, x.name, x.type, x.ip, x.hours, x.src]; })); };
 
   /* ---------- report ---------- */
   function loadRep() { if (!$('rp-m').value) $('rp-m').value = today().slice(0, 7); runRep(); }
@@ -402,31 +402,41 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     call('adminSettingsGet', [AC], function (r) {
       if (!r.ok) return toast('bad', r.msg);
       S = r.settings;
-      $('s-lat').value = S.HOTEL_LAT; $('s-lng').value = S.HOTEL_LNG;
-      $('loc-now').textContent = (S.HOTEL_LAT !== '' && S.HOTEL_LNG !== '') ? 'ຕັ້ງໄວ້ແລ້ວ: ' + S.HOTEL_LAT + ', ' + S.HOTEL_LNG : '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງຕຳແໜ່ງ';
-      $('s-rad').value = S.RADIUS_M; $('s-acc').value = S.MAX_ACCURACY_M; $('s-shift').value = S.MAX_SHIFT_HOURS; $('s-gap').value = S.MIN_GAP_SECONDS;
+      $('s-ips').value = S.HOTEL_IPS;
+      $('net-now').textContent = S.HOTEL_IPS ? 'ຕັ້ງໄວ້ແລ້ວ ' + S.HOTEL_IPS.split(/[\s,;]+/).filter(Boolean).length + ' ອັນ' : '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງ Wi-Fi ໂຮງແຮມ';
+      $('s-shift').value = S.MAX_SHIFT_HOURS; $('s-gap').value = S.MIN_GAP_SECONDS;
       $('s-mail').value = S.ADMIN_EMAIL; $('s-auto').value = String(S.AUTO_APPROVE || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
       $('s-notify').value = String(S.NOTIFY_EACH_SCAN || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
     });
   }
-  $('loc-gps').onclick = function () {
-    if (!navigator.geolocation) return toast('bad', 'ອຸປະກອນນີ້ບໍ່ຮອງຮັບ GPS');
-    $('loc-gps').disabled = true;
-    navigator.geolocation.getCurrentPosition(function (p) {
-      $('loc-gps').disabled = false;
-      var a = Math.round(p.coords.accuracy);
-      confirmBox('ຕັ້ງຕຳແໜ່ງນີ້ເປັນໂຮງແຮມ? (' + p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6) + ' ±' + a + ' ມ). ຄວນກົດຕອນຢືນກາງໂຮງແຮມ.', 'ຕັ້ງຕຳແໜ່ງ', function (d) {
-        call('adminSetLocation', [AC, p.coords.latitude, p.coords.longitude, p.coords.accuracy], function (r) { d(); if (r.ok) { toast('ok', 'ຕັ້ງຕຳແໜ່ງແລ້ວ'); loadSet(); } else toast('bad', r.msg); });
+  function fetchT(url, ms) {
+    return new Promise(function (res, rej) {
+      var done = false, t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, ms);
+      fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (x) { if (!done) { done = true; clearTimeout(t); res(x); } })
+        .catch(function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  }
+  function myIp() {
+    return fetchT('https://api.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; })
+      .catch(function () { return fetchT('https://api64.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; }); });
+  }
+  function saveIps(list, okMsg) {
+    call('adminSettingsSave', [AC, { HOTEL_IPS: list }], function (r) { if (r.ok) { toast('ok', okMsg); loadSet(); } else toast('bad', r.msg); });
+  }
+  $('net-add').onclick = function () {
+    $('net-add').disabled = true;
+    myIp().then(function (ip) {
+      $('net-add').disabled = false;
+      var cur = $('s-ips').value.split(/[\s,;]+/).filter(Boolean);
+      confirmBox('ເພີ່ມເຄືອຂ່າຍນີ້ (IP ' + ip + ') ເປັນ Wi-Fi ໂຮງແຮມ? ຄວນກົດຕອນເຊື່ອມ Wi-Fi ໂຮງແຮມ ແລະ ປິດ 4G/5G.', 'ເພີ່ມ', function (d) {
+        if (cur.indexOf(ip) < 0) cur.push(ip);
+        saveIps(cur.join(', '), 'ເພີ່ມແລ້ວ'); d();
       });
-    }, function () { $('loc-gps').disabled = false; toast('bad', 'ອ່ານຕຳແໜ່ງບໍ່ໄດ້ — ອະນຸຍາດ Location ໃຫ້ browser'); }, { enableHighAccuracy: true, timeout: 20000 });
+    }).catch(function () { $('net-add').disabled = false; toast('bad', 'ກວດ IP ບໍ່ໄດ້ — ກວດອິນເຕີເນັດ'); });
   };
-  $('loc-save').onclick = function () {
-    var la = parseFloat($('s-lat').value), ln = parseFloat($('s-lng').value);
-    if (isNaN(la) || isNaN(ln)) return toast('bad', 'ໃສ່ຕົວເລກ Latitude / Longitude');
-    call('adminSetLocation', [AC, la, ln, 0], function (r) { if (r.ok) { toast('ok', 'ບັນທຶກແລ້ວ'); loadSet(); } else toast('bad', r.msg); });
-  };
+  $('net-save').onclick = function () { saveIps($('s-ips').value.trim(), 'ບັນທຶກແລ້ວ'); };
   $('set-save').onclick = function () {
-    var o = { RADIUS_M: $('s-rad').value, MAX_ACCURACY_M: $('s-acc').value, MAX_SHIFT_HOURS: $('s-shift').value, MIN_GAP_SECONDS: $('s-gap').value, ADMIN_EMAIL: $('s-mail').value.trim(), AUTO_APPROVE: $('s-auto').value, NOTIFY_EACH_SCAN: $('s-notify').value };
+    var o = { MAX_SHIFT_HOURS: $('s-shift').value, MIN_GAP_SECONDS: $('s-gap').value, ADMIN_EMAIL: $('s-mail').value.trim(), AUTO_APPROVE: $('s-auto').value, NOTIFY_EACH_SCAN: $('s-notify').value };
     call('adminSettingsSave', [AC, o], function (r) { if (r.ok) toast('ok', 'ບັນທຶກການຕັ້ງຄ່າແລ້ວ'); else toast('bad', r.msg); });
   };
   $('ac-save').onclick = function () {

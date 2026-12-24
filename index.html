@@ -94,7 +94,7 @@ h3{margin:4px 0 12px;font-size:16px}
 <!-- REGISTER -->
 <section id="s-reg" hidden>
   <div class="hero"><div class="brand"><div class="logo">🏨</div>ໂຮງແຮມ ນະຄອນຈຳປາ</div>
-    <h1>ລົງທະບຽນພະນັກງານ</h1><p>ຕ້ອງຢູ່ໃນເຂດໂຮງແຮມຕອນລົງທະບຽນ</p></div>
+    <h1>ລົງທະບຽນພະນັກງານ</h1><p>ຕ້ອງເຊື່ອມ Wi-Fi ໂຮງແຮມຕອນລົງທະບຽນ</p></div>
   <div class="pull"><div class="card">
     <label for="r-name">ຊື່ ແລະ ນາມສະກຸນ</label><input id="r-name" type="text" maxlength="40" autocomplete="off">
     <label for="r-pos">ຕຳແໜ່ງ / ພະແນກ</label><input id="r-pos" type="text" maxlength="30" autocomplete="off">
@@ -116,11 +116,11 @@ h3{margin:4px 0 12px;font-size:16px}
   <div class="pull">
     <div class="card">
       <div class="who"><div class="av" id="h-av"></div><div><b id="h-name"></b><span id="h-pos"></span></div></div>
-      <div class="zone" id="zone"><i></i><span id="zone-t">ກຳລັງກວດຕຳແໜ່ງ...</span></div>
+      <div class="zone" id="zone"><i></i><span id="zone-t">ກຳລັງກວດ Wi-Fi...</span></div>
       <div class="status"><small id="st-label">ຍັງບໍ່ໄດ້ເຂົ້າວຽກ</small><div class="timer idle" id="timer">--:--:--</div><small id="st-since"></small></div>
       <div id="h-msg" class="err" hidden></div>
       <button id="big" class="big in" disabled>ເຂົ້າວຽກ<small>ກົດເພື່ອບັນທຶກເວລາ</small></button>
-      <button id="z-ref" class="link">🔄 ກວດຕຳແໜ່ງໃໝ່</button>
+      <button id="z-ref" class="link">🔄 ກວດ Wi-Fi ໃໝ່</button>
     </div>
     <div class="grid" style="margin-bottom:14px">
       <div class="stat"><b id="s-today">0</b><span>ຊົ່ວໂມງມື້ນີ້</span></div>
@@ -176,23 +176,23 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 
-  /* ---------- GPS ---------- */
-  function getPos() {
+  /* ---------- hotel Wi-Fi check (public IP of the connection) ---------- */
+  function fetchT(url, ms) {
     return new Promise(function (res, rej) {
-      if (!navigator.geolocation) return rej({ code: 0 });
-      var ok = function (p) { res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); };
-      // 1) accurate GPS (12s)  2) fall back to network/Wi-Fi location, cached up to 2 min (25s)
-      navigator.geolocation.getCurrentPosition(ok, function (e1) {
-        if (e1 && e1.code === 1) return rej(e1);
-        navigator.geolocation.getCurrentPosition(ok, rej, { enableHighAccuracy: false, timeout: 25000, maximumAge: 120000 });
-      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 });
+      var done = false, t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, ms);
+      fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (x) { if (!done) { done = true; clearTimeout(t); res(x); } })
+        .catch(function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
     });
   }
-  function geoMsg(e) {
-    if (e && e.code === 1) return 'ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ໃຊ້ຕຳແໜ່ງ. ເປີດ Location ໃນມືຖື ແລະ ອະນຸຍາດ browser ນີ້ ແລ້ວລອງໃໝ່.';
-    if (e && e.code === 3) return 'ຫາຕຳແໜ່ງດົນເກີນໄປ. ຍ້າຍໄປບ່ອນໂລ່ງ ແລ້ວລອງໃໝ່.';
-    return 'ອ່ານຕຳແໜ່ງບໍ່ໄດ້. ກວດວ່າເປີດ GPS / Location ແລ້ວ.';
+  function getPos() {
+    var tries = [
+      function () { return fetchT('https://api.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; }); },
+      function () { return fetchT('https://api64.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; }); },
+      function () { return fetchT('https://www.cloudflare.com/cdn-cgi/trace', 8000).then(function (x) { var m = /ip=(\S+)/.exec(x); if (!m) throw new Error('x'); return m[1]; }); }
+    ];
+    return tries.reduce(function (p, f) { return p.catch(function () { return f(); }); }, Promise.reject()).then(function (ip) { return { ip: String(ip).trim() }; });
   }
+  function geoMsg() { return 'ກວດເຄືອຂ່າຍບໍ່ໄດ້. ກວດວ່າເຊື່ອມ Wi-Fi ໂຮງແຮມ ແລະ ມີອິນເຕີເນັດ ແລ້ວລອງໃໝ່.'; }
 
   /* ---------- login ---------- */
   function doLogin(c, auto) {
@@ -257,20 +257,19 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
       r.appendChild(l); r.appendChild(rt); box.appendChild(r);
     });
   }
-  function updateBig() { $('big').disabled = busy || !(zone && zone.ok && zone.inside && zone.accOk); }
+  function updateBig() { $('big').disabled = busy || !(zone && zone.ok && zone.inside); }
   function checkZone() {
-    zone = null; var z = $('zone'); z.className = 'zone'; $('zone-t').textContent = 'ກຳລັງກວດຕຳແໜ່ງ...'; err('h-msg', ''); updateBig();
+    zone = null; var z = $('zone'); z.className = 'zone'; $('zone-t').textContent = 'ກຳລັງກວດ Wi-Fi...'; err('h-msg', ''); updateBig();
     getPos().then(function (p) {
       geo = p;
       api().withSuccessHandler(function (r) {
         zone = r;
         if (!r.ok) { z.className = 'zone warn'; $('zone-t').textContent = r.msg; }
-        else if (!r.accOk) { z.className = 'zone warn'; $('zone-t').textContent = 'GPS ບໍ່ແມ່ນຍຳ (±' + r.acc + ' ມ) ກົດກວດໃໝ່'; }
-        else if (r.inside) { z.className = 'zone in'; $('zone-t').textContent = 'ຢູ່ໃນເຂດໂຮງແຮມ'; }
-        else { z.className = 'zone out'; $('zone-t').textContent = 'ຢູ່ນອກເຂດ (ຫ່າງ ' + r.dist + ' ມ)'; }
+        else if (r.inside) { z.className = 'zone in'; $('zone-t').textContent = 'ເຊື່ອມ Wi-Fi ໂຮງແຮມແລ້ວ'; }
+        else { z.className = 'zone out'; $('zone-t').textContent = 'ບໍ່ໄດ້ເຊື່ອມ Wi-Fi ໂຮງແຮມ'; }
         updateBig();
-      }).withFailureHandler(function () { z.className = 'zone warn'; $('zone-t').textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; }).zoneCheck(p.lat, p.lng, p.acc);
-    }).catch(function (e) { z.className = 'zone warn'; $('zone-t').textContent = 'ບໍ່ພົບຕຳແໜ່ງ'; err('h-msg', geoMsg(e)); });
+      }).withFailureHandler(function () { z.className = 'zone warn'; $('zone-t').textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'; }).zoneCheck(p.ip);
+    }).catch(function (e) { z.className = 'zone warn'; $('zone-t').textContent = 'ກວດເຄືອຂ່າຍບໍ່ໄດ້'; err('h-msg', geoMsg(e)); });
   }
   $('z-ref').onclick = checkZone;
 
@@ -286,7 +285,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
         $('d-sub').textContent = isIn ? 'ຂໍໃຫ້ມື້ນີ້ເຮັດວຽກສະດວກ' : 'ມື້ນີ້ເຮັດ ' + r.hours + ' ຊົ່ວໂມງ. ຂອບໃຈ!';
         $('done').hidden = false;
         api().withSuccessHandler(function (h) { if (h && h.ok) { home = h; enterHome(); } }).staffHome(code);
-      }).withFailureHandler(function (e) { busy = false; err('h-msg', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); updateBig(); }).checkin(code, p.lat, p.lng, p.acc);
+      }).withFailureHandler(function (e) { busy = false; err('h-msg', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); updateBig(); }).checkin(code, p.ip);
     }).catch(function (e) { busy = false; err('h-msg', geoMsg(e)); updateBig(); });
   };
   $('d-ok').onclick = function () { $('done').hidden = true; };
@@ -323,7 +322,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     if (n.length < 2) return err('r-err', 'ກະລຸນາໃສ່ຊື່');
     if (!/^[A-Za-z0-9]{4,10}$/.test(c)) return err('r-err', 'ລະຫັດຕ້ອງເປັນຕົວເລກ/ຕົວອັກສອນ 4-10 ຕົວ');
     if (!photo) return err('r-err', 'ກະລຸນາເລືອກຮູບຖ່າຍ');
-    err('r-err', ''); setBusyAll(true); $('r-go').textContent = 'ກຳລັງກວດຕຳແໜ່ງ...';
+    err('r-err', ''); setBusyAll(true); $('r-go').textContent = 'ກຳລັງກວດ Wi-Fi...';
     var done = function () { setBusyAll(false); $('r-go').textContent = 'ລົງທະບຽນ'; };
     getPos().then(function (g) {
       api().withSuccessHandler(function (r) {
@@ -331,7 +330,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
         if (!r || !r.ok) return err('r-err', (r && r.msg) || 'ລົງທະບຽນບໍ່ໄດ້');
         if (r.status === 'YES') { $('code').value = c; $('remember').checked = true; doLogin(c); }
         else { show('s-login'); $('l-err').hidden = false; $('l-err').className = 'okb'; $('l-err').textContent = 'ລົງທະບຽນແລ້ວ ກະລຸນາລໍຖ້າຜູ້ດູແລອະນຸຍາດ'; }
-      }).withFailureHandler(function (e) { done(); err('r-err', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); }).register(n, c, p, photo, g.lat, g.lng, g.acc);
+      }).withFailureHandler(function (e) { done(); err('r-err', (e && e.message) || 'ເຊື່ອມຕໍ່ບໍ່ໄດ້'); }).register(n, c, p, photo, g.ip);
     }).catch(function (e) { done(); err('r-err', geoMsg(e)); });
   };
 
