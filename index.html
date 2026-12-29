@@ -185,21 +185,21 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     });
   }
   function getPos() {
-    var urls = [
-      ['https://api.ipify.org?format=json', function (x) { return JSON.parse(x).ip; }],
-      ['https://api64.ipify.org?format=json', function (x) { return JSON.parse(x).ip; }],
-      ['https://www.cloudflare.com/cdn-cgi/trace', function (x) { var m = /ip=(\S+)/.exec(x); return m && m[1]; }],
-      ['https://ipv4.icanhazip.com', function (x) { return x.trim(); }],
-      ['https://ifconfig.me/ip', function (x) { return x.trim(); }]
-    ];
-    // ask all services at once, take the first valid answer
-    return new Promise(function (resolve, reject) {
-      var left = urls.length, done = false;
-      urls.forEach(function (u) {
-        fetchT(u[0], 12000).then(function (x) { var ip = u[1](x); if (ip && /^[0-9a-fA-F:.]{3,45}$/.test(ip) && !done) { done = true; resolve({ ip: String(ip).trim() }); } else throw new Error('bad'); })
-          .catch(function () { if (--left === 0 && !done) reject(new Error('no ip')); });
+    var P = function (u, f) { return [u, f]; };
+    var j = function (x) { return JSON.parse(x).ip; }, t = function (x) { return x.trim(); };
+    var v4 = [P('https://api.ipify.org?format=json', j), P('https://ipv4.icanhazip.com', t), P('https://v4.ident.me', t)];
+    var any = [P('https://api64.ipify.org?format=json', j), P('https://www.cloudflare.com/cdn-cgi/trace', function (x) { var m = /ip=(\S+)/.exec(x); return m && m[1]; })];
+    // ask services at once, take the first valid answer. IPv4 services first; others only if all fail.
+    function race(list) {
+      return new Promise(function (resolve, reject) {
+        var left = list.length, done = false;
+        list.forEach(function (u) {
+          fetchT(u[0], 12000).then(function (x) { var ip = u[1](x); if (ip && /^[0-9a-fA-F:.]{3,45}$/.test(ip) && !done) { done = true; resolve({ ip: String(ip).trim() }); } else throw new Error('bad'); })
+            .catch(function () { if (--left === 0 && !done) reject(new Error('no ip')); });
+        });
       });
-    });
+    }
+    return race(v4).catch(function () { return race(any); });
   }
   function geoMsg() { return 'ກວດເຄືອຂ່າຍບໍ່ໄດ້. ກວດວ່າເຊື່ອມ Wi-Fi ໂຮງແຮມ ແລະ ມີອິນເຕີເນັດ ແລ້ວລອງໃໝ່.'; }
 
