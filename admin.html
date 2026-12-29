@@ -417,8 +417,15 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     });
   }
   function myIp() {
-    return fetchT('https://api.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; })
-      .catch(function () { return fetchT('https://api64.ipify.org?format=json', 8000).then(function (x) { return JSON.parse(x).ip; }); });
+    var urls = [['https://api.ipify.org?format=json', function (x) { return JSON.parse(x).ip; }], ['https://api64.ipify.org?format=json', function (x) { return JSON.parse(x).ip; }],
+      ['https://www.cloudflare.com/cdn-cgi/trace', function (x) { var m = /ip=(\S+)/.exec(x); return m && m[1]; }], ['https://ipv4.icanhazip.com', function (x) { return x.trim(); }], ['https://ifconfig.me/ip', function (x) { return x.trim(); }]];
+    return new Promise(function (resolve, reject) {
+      var left = urls.length, done = false;
+      urls.forEach(function (u) {
+        fetchT(u[0], 12000).then(function (x) { var ip = u[1](x); if (ip && /^[0-9a-fA-F:.]{3,45}$/.test(ip) && !done) { done = true; resolve(String(ip).trim()); } else throw new Error('bad'); })
+          .catch(function () { if (--left === 0 && !done) reject(new Error('no ip')); });
+      });
+    });
   }
   function saveIps(list, okMsg) {
     call('adminSettingsSave', [AC, { HOTEL_IPS: list }], function (r) { if (r.ok) { toast('ok', okMsg); loadSet(); } else toast('bad', r.msg); });
