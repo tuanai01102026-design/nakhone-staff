@@ -129,9 +129,8 @@ tr:last-child td{border-bottom:0}
           <div class="hint" style="margin:0 0 10px">ພະນັກງານຕ້ອງເຊື່ອມ Wi-Fi ຂອງໂຮງແຮມຈຶ່ງລົງທະບຽນ ແລະ ກົດເຂົ້າ/ອອກວຽກໄດ້. ລະບົບກວດຈາກ IP ອິນເຕີເນັດຂອງ Wi-Fi ນັ້ນ.</div>
           <div id="net-now" class="hint"></div>
           <div class="bar" style="margin-top:10px"><button class="btn" id="net-add">ເພີ່ມ Wi-Fi ທີ່ຂ້ອຍເຊື່ອມຢູ່ດຽວນີ້</button></div>
-          <label class="f">ລາຍການ IP ທີ່ອະນຸຍາດ (ຄັ່ນດ້ວຍ ຈຸດ , )</label><input id="s-ips" type="text">
-          <div class="hint">ເຊື່ອມ Wi-Fi ໂຮງແຮມກ່ອນ ແລ້ວກົດປຸ່ມຂ້າງເທິງ. ຖ້າມີຫຼາຍອິນເຕີເນັດ ໃຫ້ເຮັດຊ້ຳແຕ່ລະອັນ. ຖ້າ ISP ປ່ຽນ IP ຕ້ອງມາເພີ່ມໃໝ່.</div>
-          <div class="acts" style="justify-content:flex-start"><button class="btn sec" id="net-save">ບັນທຶກລາຍການ IP</button></div>
+          <div class="tw" style="margin-top:12px"><table id="t-net"></table></div>
+          <div class="hint">ເຊື່ອມ Wi-Fi ແຕ່ລະອັນ ແລ້ວກົດປຸ່ມຂ້າງເທິງ ແລ້ວຕັ້ງຊື່ (ເຊັ່ນ Counter, Lobby). ເພີ່ມໄດ້ສູງສຸດ 20 ອັນ. ຖ້າ Wi-Fi ໃຊ້ອິນເຕີເນັດສາຍດຽວກັນ ຈະມີ IP ດຽວກັນ ບໍ່ຕ້ອງເພີ່ມຊ້ຳ. ຖ້າ ISP ປ່ຽນ IP ຕ້ອງມາເພີ່ມໃໝ່.</div>
         </div>
         <div class="card"><h3>⚙️ ຕັ້ງຄ່າທົ່ວໄປ</h3>
           <div class="two">
@@ -402,8 +401,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     call('adminSettingsGet', [AC], function (r) {
       if (!r.ok) return toast('bad', r.msg);
       S = r.settings;
-      $('s-ips').value = S.HOTEL_IPS;
-      $('net-now').textContent = S.HOTEL_IPS ? 'ຕັ້ງໄວ້ແລ້ວ ' + S.HOTEL_IPS.split(/[\s,;]+/).filter(Boolean).length + ' ອັນ' : '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງ Wi-Fi ໂຮງແຮມ';
+      netList = parseNet(S.HOTEL_IPS); renderNet();
       $('s-shift').value = S.MAX_SHIFT_HOURS; $('s-gap').value = S.MIN_GAP_SECONDS;
       $('s-mail').value = S.ADMIN_EMAIL; $('s-auto').value = String(S.AUTO_APPROVE || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
       $('s-notify').value = String(S.NOTIFY_EACH_SCAN || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
@@ -434,21 +432,45 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwDWZBom_fAV1DZPcBeWRwe3c
     return race(v4).catch(function () { return race(any); });
   }
   function myIp() { return myIp0().then(function (r) { return r.ip; }); }
-  function saveIps(list, okMsg) {
-    call('adminSettingsSave', [AC, { HOTEL_IPS: list }], function (r) { if (r.ok) { toast('ok', okMsg); loadSet(); } else toast('bad', r.msg); });
+  var netList = [];
+  function parseNet(str) {
+    return String(str || '').split(/[\s,;]+/).filter(Boolean).map(function (t) { var p = t.split('='); return { ip: p[0], name: (p[1] || '').replace(/_/g, ' ') }; });
+  }
+  function serNet(list) {
+    return list.map(function (x) { var n = (x.name || '').replace(/[\s,;=]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30); return x.ip + (n ? '=' + n : ''); }).join(', ');
+  }
+  function renderNet() {
+    $('net-now').textContent = netList.length ? 'ຕັ້ງໄວ້ແລ້ວ ' + netList.length + ' ອັນ' : '⚠️ ຍັງບໍ່ໄດ້ຕັ້ງ Wi-Fi ໂຮງແຮມ';
+    fill($('t-net'), ['ຊື່ Wi-Fi', 'IP', ''], netList.map(function (x, i) {
+      var a2 = el('span'); a2.style.display = 'flex'; a2.style.gap = '6px';
+      a2.appendChild(btn('ປ່ຽນຊື່', 'sec', function () { nameForm(x.ip, x.name, function (nm) { netList[i].name = nm; saveNet('ບັນທຶກແລ້ວ'); }); }));
+      a2.appendChild(btn('ລຶບ', 'red', function () { confirmBox('ລຶບ Wi-Fi "' + (x.name || x.ip) + '"? ພະນັກງານທີ່ໃຊ້ Wi-Fi ນີ້ຈະສະແກນບໍ່ໄດ້.', 'ລຶບ', function (d) { netList.splice(i, 1); saveNet('ລຶບແລ້ວ'); d(); }); }));
+      return [x.name || '(ບໍ່ມີຊື່)', x.ip, a2];
+    }), 'ຍັງບໍ່ມີ Wi-Fi');
+  }
+  function saveNet(msg) {
+    call('adminSettingsSave', [AC, { HOTEL_IPS: serNet(netList) }], function (r) { if (r.ok) { toast('ok', msg); } else toast('bad', r.msg); loadSet(); });
+  }
+  function nameForm(ip, cur, done) {
+    modal(function (b) {
+      b.appendChild(el('h3', '', 'ຊື່ Wi-Fi'));
+      b.appendChild(el('div', 'hint', 'IP: ' + ip));
+      var n = field(b, 'ຊື່ (ເຊັ່ນ Counter, Lobby, ຫ້ອງການ)', inp('text', cur)); n.maxLength = 30;
+      acts(b, 'ບັນທຶກ', function (d) { var v = n.value.trim(); closeModal(); d(); done(v); });
+    });
   }
   $('net-add').onclick = function () {
     $('net-add').disabled = true;
     myIp().then(function (ip) {
       $('net-add').disabled = false;
-      var cur = $('s-ips').value.split(/[\s,;]+/).filter(Boolean);
-      confirmBox('ເພີ່ມເຄືອຂ່າຍນີ້ (IP ' + ip + ') ເປັນ Wi-Fi ໂຮງແຮມ? ຄວນກົດຕອນເຊື່ອມ Wi-Fi ໂຮງແຮມ ແລະ ປິດ 4G/5G.', 'ເພີ່ມ', function (d) {
-        if (cur.indexOf(ip) < 0) cur.push(ip);
-        saveIps(cur.join(', '), 'ເພີ່ມແລ້ວ'); d();
+      var ex = null; netList.forEach(function (x) { if (x.ip === ip) ex = x; });
+      if (!ex && netList.length >= 20) return toast('bad', 'ເພີ່ມໄດ້ສູງສຸດ 20 ອັນ');
+      nameForm(ip, ex ? ex.name : '', function (nm) {
+        if (ex) ex.name = nm; else netList.push({ ip: ip, name: nm });
+        saveNet(ex ? 'ອັບເດດແລ້ວ' : 'ເພີ່ມແລ້ວ');
       });
     }).catch(function () { $('net-add').disabled = false; toast('bad', 'ກວດ IP ບໍ່ໄດ້ — ກວດອິນເຕີເນັດ'); });
   };
-  $('net-save').onclick = function () { saveIps($('s-ips').value.trim(), 'ບັນທຶກແລ້ວ'); };
   $('set-save').onclick = function () {
     var o = { MAX_SHIFT_HOURS: $('s-shift').value, MIN_GAP_SECONDS: $('s-gap').value, ADMIN_EMAIL: $('s-mail').value.trim(), AUTO_APPROVE: $('s-auto').value, NOTIFY_EACH_SCAN: $('s-notify').value };
     call('adminSettingsSave', [AC, o], function (r) { if (r.ok) toast('ok', 'ບັນທຶກການຕັ້ງຄ່າແລ້ວ'); else toast('bad', r.msg); });
